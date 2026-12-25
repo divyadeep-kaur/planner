@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Placement prep planner</title>
+<meta name="claude:search" content="A pastel pink phone-style study planner for a BTech CS AI student with a week strip and timed daily tasks for DSA, Python and internship prep. Also tracks habits, sleep, subjects, exams and internship applications.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* layout: one phone column; single pink look by choice */
+:root{color-scheme:light;--bg:#ecd3ee;--screen:#f3e0f4;--card:#fbf0fb;--bar:#d5a2d8;--ink:#3b2440;--mute:#7d6283;--deep:#9c55a5}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 Nunito,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{max-width:430px;margin:16px auto;background:var(--screen);border-radius:32px;box-shadow:0 18px 50px rgba(120,50,130,.25);padding-bottom:14px}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:0;border-radius:12px;padding:8px 11px;min-width:0}
+button{cursor:pointer}button:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+header{display:flex;gap:6px;align-items:center;background:var(--bar);padding:14px;border-radius:32px 32px 0 0}
+header h1{flex:1;font-size:17px;margin:0}
+header button{background:transparent;font-size:19px;padding:4px 8px}
+.pad{padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+.box{background:var(--card);border-radius:18px;padding:12px;min-width:0}
+h2{font-size:14px;margin:0;text-transform:uppercase;letter-spacing:.06em}
+p{margin:0}.mute{color:var(--mute);font-size:12px}
+.between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:8px}
+.week button{padding:8px 0;box-shadow:0 3px 8px rgba(120,50,130,.18);font-size:12px;font-weight:700;transition:transform .15s}
+.week button:hover{transform:translateY(-3px)}
+.week b{display:block;font-size:16px;font-weight:600}
+.week button[aria-pressed=true]{background:#e3b9e6}
+.round{width:36px;height:36px;border-radius:50%;background:var(--bar);color:#fff;font-size:20px;padding:0}
+.item{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;margin-bottom:10px}
+.time{font-size:12px;color:var(--mute);padding-top:8px}
+.time::before{content:"● ";color:var(--c)}.item.done .time::before{content:"✓ "}
+.card{display:block;text-align:left;width:100%;background:var(--t);border-left:9px solid var(--c);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere;transition:transform .15s}
+.card:hover{transform:translateX(3px)}.card small{display:block;color:var(--mute);margin-top:3px}
+.done .card strong{text-decoration:line-through}.done .card{opacity:.75}
+nav{position:sticky;bottom:env(safe-area-inset-bottom,0px);display:grid;grid-template-columns:repeat(6,1fr);align-items:center;background:var(--card);margin:0 10px;padding:8px;border-radius:22px;box-shadow:0 -4px 18px rgba(120,50,130,.18)}
+nav button{background:transparent;font-size:11px;padding:4px 0;font-weight:700}nav button span{display:block;font-size:20px}
+nav button[aria-pressed=true]{color:var(--deep)}
+nav .round{width:50px;height:50px;font-size:28px;margin:auto;background:var(--deep)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row input{flex:1 1 110px;background:#fff}.row button{background:var(--bar)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stats b{display:block;font-size:24px}
+.line{display:flex;gap:8px;align-items:center;padding:8px 0;flex-wrap:wrap}.line span{flex:1;min-width:0;overflow-wrap:anywhere}
+.line button,.line select{background:#efd6f1}
+ul{margin:6px 0 0;padding-left:18px}
+section{display:flex;flex-direction:column;gap:12px}
+@media (min-width:900px){
+.app{max-width:1180px;display:grid;grid-template-columns:180px minmax(0,1fr);align-items:start;padding-bottom:0}
+header{grid-column:1/-1;grid-row:1;padding:16px 22px}
+.pad{grid-column:2;grid-row:2;padding:18px}
+nav{grid-column:1;grid-row:2;top:16px;bottom:auto;display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:18px 0 18px 16px;padding:12px}
+nav button{display:flex;align-items:center;gap:10px;font-size:15px;padding:9px 10px}
+nav button[aria-pressed=true]{background:#efd6f1}
+nav .round{width:100%;height:44px;border-radius:22px;justify-content:center;margin:0}
+#today:not([hidden]){display:grid;grid-template-columns:360px minmax(0,1fr);align-items:start;column-gap:18px}
+#today>*{grid-column:2}
+#today>:first-child{grid-column:1;grid-row:1/span 4;position:sticky;top:16px}
+#intern:not([hidden]),#roadmap:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
+h3{font-size:13px;margin:14px 0 6px}
+.months{max-height:420px;overflow-y:auto;position:relative}
+.months h4{margin:14px 0 6px;font-size:14px}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.month small{color:var(--mute);font-size:11px}
+.month button{aspect-ratio:1;padding:0;border-radius:50%;background:#fff;font-size:13px;position:relative;border:2px solid transparent}
+.month button.today{font-weight:800;border-color:var(--bar)}
+.month button[aria-pressed=true]{border-color:var(--ink)}
+.month button i{position:absolute;left:0;right:0;bottom:1px;font-size:8px;line-height:1;font-style:normal;white-space:nowrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button,.chips select{background:#efd6f1}
+.chips button[aria-pressed=true]{background:var(--deep);color:#fff}
+.scroll{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e7cdea;vertical-align:top}
+th{white-space:nowrap}td button{padding:2px 8px;background:#efd6f1;white-space:nowrap}
+th button{padding:0 4px;background:none;color:var(--mute)}
+@media (min-width:900px){
+#cal:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.months{max-height:640px}.wide{grid-column:1/-1}.month button{aspect-ratio:auto;height:44px;border-radius:14px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header><button id="menu" aria-label="Roadmap">☰</button><h1>My planner</h1><button id="find" aria-label="Search">🔍</button><button id="bell" aria-label="Tasks left">🔔</button></header>
+<div class="pad">
+<p class="mute" id="status" role="status">Loading your saved progress…</p>
+<div class="box" id="searchBox" hidden><input id="q" placeholder="Search tasks, e.g. binary search" aria-label="Search tasks" style="width:100%;background:#fff"><div id="hits"></div></div>
+<section id="today">
+  <div class="box"><div class="between"><button id="prev" aria-label="Previous week">‹</button><h2 id="month"></h2><button id="next" aria-label="Next week">›</button></div><div class="week" id="week"></div></div>
+  <div class="between"><h2 id="dTitle"></h2><span><button class="round" id="heart" aria-label="Habits and progress">♥</button> <button class="round" id="plus" aria-label="Add task">+</button></span></div>
+  <form class="box" id="addTask" hidden><div class="row"><input id="newTask" placeholder="New task" aria-label="New task" required><input id="at" type="time" aria-label="Time" style="flex:0 1 120px"><button>Add</button></div></form>
+  <div class="box" id="tasks"></div>
+  <p class="mute">Tap a card to mark it done. Times are suggestions.</p>
+</section>
+<section id="cal" hidden>
+  <div class="box months" id="months" tabindex="0" aria-label="Monthly calendar, scroll for other months"></div>
+  <div class="box" id="editor">
+    <h2 id="eTitle"></h2>
+    <h3>Exercise</h3><div class="chips"><button id="exY">🏋️ I exercised</button><button id="exN">Not today</button></div><div class="row"><input id="exNote" placeholder="What did you do? e.g. legs, 45 min" aria-label="Exercise details"></div>
+    <h3>Study</h3><div class="row"><input id="studied" placeholder="What did you study?" aria-label="What you studied"><input id="hours" type="number" min="0" max="18" step="0.5" placeholder="Hours" aria-label="Study hours" style="flex:0 1 90px"></div>
+    <h3>My columns</h3><div class="chips" id="mine"></div>
+    <form class="row" id="addCol"><input id="colName" placeholder="New column, e.g. Water, Reading" aria-label="New column name" maxlength="24" required><button>Add column</button></form>
+    <h3>Anything else</h3><div class="row"><input id="note" placeholder="Note for this day" aria-label="Note"></div>
+  </div>
+  <div class="box wide"><h2 id="logTitle"></h2><div class="scroll"><table id="log"></table></div></div>
+</section>
+<section id="me" hidden>
+  <div class="box stats"><div><b id="sP">0</b><span class="mute">DSA problems</span></div><div><b id="sS">0</b><span class="mute">day streak</span></div><div><b id="sA">0</b><span class="mute">applied</span></div></div>
+  <div class="box"><h2>Sleep</h2><p class="mute" id="sleepFor"></p><div class="row"><input id="sleep" type="number" min="0" max="14" step="0.5" placeholder="Hours slept" aria-label="Hours slept"></div></div>
+</section>
+<section id="roadmap" hidden></section>
+<section id="college" hidden><div class="box"><h2>Subjects and exams</h2><div id="subs"></div>
+  <form id="addSub" class="row"><input id="subName" placeholder="Subject" aria-label="Subject" required><input id="subDate" type="date" aria-label="Exam date"><button>Add</button></form></div></section>
+<section id="intern" hidden><div class="box"><h2>Stipend internship</h2><ul><li>Jan–Feb 2027: GitHub, LinkedIn, resume, first project.</li><li>March 2027: start applying. Treat summer 2027 as a stretch.</li><li>Early 2028: your main shot.</li><li>Never pay a fee for an internship.</li></ul></div>
+  <div class="box"><h2>Applications</h2><div id="apps"></div>
+  <form id="addApp" class="row"><input id="co" placeholder="Company" aria-label="Company" required><input id="role" placeholder="Role" aria-label="Role"><input id="pay" placeholder="Stipend" aria-label="Stipend"><button>Add</button></form></div></section>
+</div>
+<nav id="nav"></nav>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
+// [date, DSA problems, Python/backend, career]
+const P=[
+["12-25","Two Sum · Contains Duplicate · Valid Anagram","Install Python, VS Code, Git. Variables and loops","Create your GitHub account"],
+["12-26","Group Anagrams · Top K Frequent Elements · Product of Array Except Self","Functions, lists, dictionaries","Push today's C++ solutions to GitHub"],
+["12-27","Review: re-solve 3 earlier problems without help","Small CLI to-do app","Weekly check: what felt hard?"],
+["12-28","Longest Consecutive Sequence · Valid Sudoku · Majority Element","Files and JSON: save the to-do list","Set up LinkedIn headline and photo"],
+["12-29","Valid Palindrome · Two Sum II · Move Zeroes","Classes and error handling","Write the About section on LinkedIn"],
+["12-30","3Sum · Container With Most Water · Remove Duplicates from Sorted Array","Virtual environments and pip","Read 5 internship posts, note repeated skills"],
+["12-31","Best Time to Buy and Sell Stock · Longest Substring Without Repeating Characters","Git branches and a README","Write a README for your to-do app"],
+["01-01","Longest Repeating Character Replacement · Permutation in String · Minimum Size Subarray Sum","HTTP methods and status codes; call an API with requests","Draft your resume"],
+["01-02","Binary Search · Search Insert Position · Search a 2D Matrix","FastAPI: first endpoints","Add projects and skills to resume"],
+["01-03","Review: redo your weakest 3","Practise FastAPI on your own","Ask a senior to check your resume"],
+["01-04","Koko Eating Bananas · Find Minimum in Rotated Sorted Array · Search in Rotated Sorted Array","SQL: SELECT, WHERE, INSERT","Fix resume from feedback"],
+["01-05","Valid Parentheses · Min Stack · Evaluate Reverse Polish Notation","SQL: joins and GROUP BY","Connect with 5 seniors or alumni"],
+["01-06","Daily Temperatures · Next Greater Element I · Car Fleet","Expense tracker: design tables and endpoints","Make Internshala and Unstop profiles"],
+["01-07","Reverse Linked List · Merge Two Sorted Lists · Linked List Cycle","Expense tracker: add and list expenses","Ask one senior how they got an internship"],
+["01-08","Reorder List · Remove Nth Node From End · Middle of the Linked List","Expense tracker: update and delete","Shortlist 10 companies"],
+["01-09","Maximum Depth of Binary Tree · Invert Binary Tree · Same Tree","Expense tracker: connect a database","Update GitHub profile README"],
+["01-10","Review: timed, 3 old problems in 60 minutes","Tidy code and write the README","Weekly check"],
+["01-11","Subarray Sum Equals K · Generate Parentheses","NumPy basics for your AI subjects","Pick one online coding contest to join"],
+["01-12","Diameter of Binary Tree · Binary Tree Level Order Traversal","Pandas: load and summarise a CSV","Polish resume to one page"],
+["01-13","Review your mistakes list","Push everything to GitHub","Plan your 4th sem week: 2 hours a day"]];
+const DAYS=P.map(([d,a,b,c])=>({id:(d.startsWith("12")?"2026-":"2027-")+d,dsa:a,py:b,car:c,n:a.startsWith("Review")?0:a.split(" · ").length}));
+
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const at=id=>new Date(id+"T12:00");
+const nice=id=>at(id).toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+const shift=(id,n)=>{const d=at(id);d.setDate(d.getDate()+n);return iso(d)};
+const now=iso(new Date());
+let sel=now<DAYS[0].id?DAYS[0].id:now;
+const data={days:{},subs:{},apps:{},cols:{}};
+let store=null,ready=false;const chain={};
+function save(kind,id){
+  const v=data[kind][id], copy=v?JSON.parse(JSON.stringify(v)):null, key=kind+id;
+  chain[key]=(chain[key]||Promise.resolve()).then(()=>store(kind,id,copy)).catch(()=>{$("status").textContent="Couldn't save your last change. Check your connection and tick it again."});
+  render();
+}
+
+const day=id=>data.days[id]||(data.days[id]={done:{},extra:[]});
+const clock=t=>{if(!t)return"Any time";const[h,m]=t.split(":").map(Number);return(h%12||12)+":"+String(m).padStart(2,"0")+(h<12?"am":"pm")};
+const LOOK=[["#d98aa0","#f3cfe0"],["#c9a0e8","#eadcf8"],["#cf8fd6","#efd3f2"],["#9d6aa8","#e2cbe8"],["#e07f98","#f9d0db"],["#e79bdc","#f7cdf0"]];
+function tasksFor(id){
+  const s=data.days[id]||{done:{},extra:[]},d=DAYS.find(x=>x.id===id),list=[];
+  const std=(k,from,to,name,note)=>list.push({from,to,name,note,done:!!s.done[k],flip:()=>{day(id).done[k]=!s.done[k]}});
+  if(d){std("dsa","09:00","11:00","DSA in C++ 💻",d.dsa);std("py","11:30","13:00","Build 🛠️",d.py);std("car","17:00","17:30","Internship prep 💼",d.car)}
+  std("gym","18:00","18:45","Gym or movement 🏃","30 minutes or more");
+  std("phone","21:00","","No-scroll check 📵","Did you stay off your phone while studying?");
+  std("bed","23:30","","In bed 🌙","Lights off before midnight");
+  (s.extra||[]).forEach((t,i)=>list.push({from:t.at||"",name:t.t,note:"Your task",done:!!t.d,flip:()=>{day(id).extra[i].d=!t.d}}));
+  return list.sort((a,b)=>(a.from||"99").localeCompare(b.from||"99"));
+}
+function show(id){["today","cal","me","roadmap","college","intern"].forEach(s=>$(s).hidden=s!==id);[...$("nav").children].forEach(b=>b.dataset.v&&b.setAttribute("aria-pressed",b.dataset.v===id));if(id==="cal")jump()}
+function search(){
+  const q=$("q").value.trim().toLowerCase();
+  const found=q?DAYS.filter(d=>(d.dsa+d.py+d.car).toLowerCase().includes(q)):[];
+  $("hits").replaceChildren(...found.map(d=>{const r=el("div",null,"line"),b=el("button","Open");b.onclick=()=>{sel=d.id;$("searchBox").hidden=true;show("today");render()};r.append(el("span",nice(d.id)),b);return r}),...(q&&!found.length?[el("p","Nothing matches in the break plan.","mute")]:[]));
+}
+
+let jumped=false;
+function jump(){if(jumped||$("cal").hidden)return;const m=$("m"+sel.slice(0,7));if(m){$("months").scrollTop=m.offsetTop-4;jumped=true}}
+const cells={};
+(function build(){
+  const base=at(now);
+  for(let o=-12;o<=12;o++){
+    const first=new Date(base.getFullYear(),base.getMonth()+o,1,12),h=el("h4",first.toLocaleDateString("en-IN",{month:"long",year:"numeric"})),g=el("div",null,"month");
+    h.id="m"+iso(first).slice(0,7);
+    ["M","T","W","T","F","S","S"].forEach(x=>g.append(el("small",x)));
+    for(let k=(first.getDay()+6)%7;k>0;k--)g.append(el("span"));
+    for(let d=new Date(first);d.getMonth()===first.getMonth();d.setDate(d.getDate()+1)){
+      const id=iso(d),b=el("button",String(d.getDate()));b.type="button";b.onclick=()=>{sel=id;render()};cells[id]=b;g.append(b);
+    }
+    $("months").append(h,g);
+  }
+})();
+const studyText=x=>[x.studied,x.hours!=null?x.hours+" h":""].filter(Boolean).join(", ")||(x.done?.dsa||x.done?.py?[x.done.dsa&&"DSA",x.done.py&&"Build"].filter(Boolean).join(" + "):"");
+function renderCal(){
+  const cols=Object.entries(data.cols).sort((a,b)=>a[0].localeCompare(b[0]));
+  for(const[id,b]of Object.entries(cells)){
+    const x=data.days[id]||{},marks=(x.done?.gym?"🏋":"")+(studyText(x)?"📖":"")+(cols.some(([c])=>x.x?.[c])?"•":"");
+    b.className=id===now?"today":"";
+    b.setAttribute("aria-pressed",id===sel);
+    b.setAttribute("aria-label",nice(id));
+    b.replaceChildren(String(+id.slice(8)),el("i",marks));
+  }
+  const x=data.days[sel]||{};
+  $("eTitle").textContent=nice(sel);
+  $("exY").setAttribute("aria-pressed",x.done?.gym===true);
+  $("exN").setAttribute("aria-pressed",x.done?.gym===false);
+  for(const k of ["exNote","studied","hours","note"]){if(document.activeElement!==$(k))$(k).value=x[k]??"";$(k).disabled=!ready}
+  ["exY","exN"].forEach(k=>$(k).disabled=!ready);
+  $("mine").replaceChildren(...(cols.length?cols.map(([c,v])=>{const b=el("button",(x.x?.[c]?"✓ ":"")+v.name);b.type="button";b.disabled=!ready;b.setAttribute("aria-pressed",!!x.x?.[c]);b.onclick=()=>{const d=day(sel);(d.x=d.x||{})[c]=!d.x[c];save("days",sel)};return b}):[el("p","No columns yet. Add one below.","mute")]));
+  const month=sel.slice(0,7);
+  $("logTitle").textContent="Activity log, "+at(sel).toLocaleDateString("en-IN",{month:"long"});
+  const rows=Object.keys(data.days).filter(id=>id.startsWith(month)).sort().map(id=>{
+    const v=data.days[id],cellsText=[[v.done?.gym===true?"Yes":v.done?.gym===false?"No":"",v.exNote].filter(Boolean).join(", "),studyText(v),...cols.map(([c])=>v.x?.[c]?"✓":""),v.note||""];
+    if(!cellsText.some(Boolean))return null;
+    const tr=el("tr"),td=el("td"),b=el("button",nice(id));b.onclick=()=>{sel=id;render()};td.append(b);tr.append(td,...cellsText.map(t=>el("td",t)));return tr;
+  }).filter(Boolean);
+  const head=el("tr");["Date","Exercise","Study"].forEach(t=>head.append(el("th",t)));
+  cols.forEach(([c,v])=>{const th=el("th",v.name+" "),r=el("button","×");r.setAttribute("aria-label","Remove column "+v.name);r.onclick=()=>{if(r.textContent==="×"){r.textContent="Remove?";return}delete data.cols[c];save("cols",c)};th.append(r);head.append(th)});
+  head.append(el("th","Note"));
+  if(!rows.length){const tr=el("tr"),td=el("td","Nothing logged this month yet. Pick a date and add something.","mute");td.colSpan=4+cols.length;tr.append(td);rows.push(tr)}
+  $("log").replaceChildren(head,...rows);
+  jump();
+}
+const setDay=(k,v)=>{if(!ready)return;day(sel)[k]=v;save("days",sel)};
+for(const[k,v]of [["exY",true],["exN",false]])$(k).onclick=()=>{const d=day(sel);if(d.done.gym===v)delete d.done.gym;else d.done.gym=v;save("days",sel)};
+for(const k of ["exNote","studied","note"])$(k).onchange=e=>setDay(k,e.target.value);
+$("hours").onchange=e=>setDay("hours",e.target.value===""?null:+e.target.value);
+$("addCol").onsubmit=e=>{e.preventDefault();const n=$("colName").value.trim();if(!n||!ready)return;const id=Date.now().toString(36);data.cols[id]={name:n};e.target.reset();save("cols",id)};
+function render(){
+  renderCal();
+  const mon=shift(sel,-((at(sel).getDay()+6)%7));
+  $("month").textContent=at(sel).toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+  $("week").replaceChildren(...[0,1,2,3,4,5,6].map(k=>{const id=shift(mon,k),b=el("button",at(id).toLocaleDateString("en-IN",{weekday:"short"}));b.append(el("b",String(at(id).getDate())));b.setAttribute("aria-pressed",id===sel);b.setAttribute("aria-label",nice(id));b.onclick=()=>{sel=id;render()};return b}));
+  $("dTitle").textContent=sel===now?"Today":nice(sel);
+  $("tasks").replaceChildren(...tasksFor(sel).map((t,i)=>{
+    const r=el("div",null,"item"+(t.done?" done":"")),[c,bg]=LOOK[i%LOOK.length];r.style.setProperty("--c",c);r.style.setProperty("--t",bg);
+    const b=el("button",null,"card");b.append(el("strong",t.name),el("small",t.note));
+    if(t.from)b.append(el("small","🕒 "+clock(t.from)+(t.to?" - "+clock(t.to):"")));
+    b.setAttribute("aria-pressed",t.done);b.disabled=!ready;b.onclick=()=>{t.flip();save("days",sel)};
+    r.append(el("div",clock(t.from),"time"),b);return r}));
+  $("sleepFor").textContent="For "+nice(sel);
+  if(document.activeElement!==$("sleep"))$("sleep").value=data.days[sel]?.sleep??"";
+  $("sleep").disabled=!ready;
+  document.querySelectorAll("form button").forEach(b=>b.disabled=!ready);
+  $("sP").textContent=DAYS.reduce((n,d)=>n+(data.days[d.id]?.done.dsa?d.n:0),0);
+  let st=0,c=now;const ok=()=>data.days[c]?.done.dsa;
+  if(!ok())c=shift(c,-1);while(ok()){st++;c=shift(c,-1)}
+  $("sS").textContent=st;
+  const apps=Object.entries(data.apps);
+  $("sA").textContent=apps.filter(([,a])=>a.status!=="To apply").length;
+  const item=(kind,id,title,sub,extra)=>{const r=el("div",null,"line"),s=el("span",title);s.append(el("p",sub,"mute"));const x=el("button","Remove");x.onclick=()=>{delete data[kind][id];save(kind,id)};r.append(s,...extra,x);return r};
+  const subs=Object.entries(data.subs).sort((a,b)=>(a[1].date||"9").localeCompare(b[1].date||"9"));
+  $("subs").replaceChildren(...(subs.length?subs.map(([id,v])=>item("subs",id,v.name,v.date?"Exam "+nice(v.date):"No exam date yet",[])):[el("p","No subjects added yet.","mute")]));
+  $("apps").replaceChildren(...(apps.length?apps.map(([id,a])=>{const q=el("select");q.setAttribute("aria-label","Status");["To apply","Applied","Test","Interview","Offer","Rejected"].forEach(o=>q.add(new Option(o,o)));q.value=a.status;q.onchange=()=>{a.status=q.value;save("apps",id)};return item("apps",id,a.co,[a.role,a.pay].filter(Boolean).join(", "),[q])}):[el("p","No applications yet.","mute")]));
+}
+[["Jan to May 2027, 4th sem","2 hours a day. Linked lists, recursion, trees, heaps. FastAPI, PostgreSQL, login. Deploy the expense tracker. Study DBMS and OOP well. Apply for summer internships from March."],
+["May to July 2027, summer","Graphs and dynamic programming. Build a notes question-answering app that cites the source page. Docker and cloud basics. Machine learning basics."],
+["Aug to Dec 2027, 5th sem","One timed contest a week. Revise OS. Add tests, caching and real users to your AI app."],
+["Jan to May 2028, 6th sem","Apply widely for summer 2028 internships. Revise computer networks. Do mock interviews."],
+["Aug 2028 onwards, placements","Aim for 300+ problems, two deployed projects and ideally one internship."]]
+.forEach(([h,t])=>{const c=el("div",null,"box");c.append(el("h2",h),el("p",t));$("roadmap").append(c)});
+const openAdd=()=>{show("today");$("addTask").hidden=false;$("newTask").focus()};
+[["today","🏠","Home"],["cal","📅","Calendar"],["college","📚","College"],null,["intern","💼","Intern"],["me","💗","Me"]].forEach(n=>{
+  if(!n){const p=el("button","+","round");p.setAttribute("aria-label","Add task");p.onclick=openAdd;return $("nav").append(p)}
+  const b=el("button",n[2]);b.prepend(el("span",n[1]));b.dataset.v=n[0];b.onclick=()=>show(n[0]);$("nav").append(b)});
+show("today");
+$("plus").onclick=()=>{$("addTask").hidden=!$("addTask").hidden};
+$("heart").onclick=()=>show("me");
+$("menu").onclick=()=>show("roadmap");
+$("find").onclick=()=>{$("searchBox").hidden=!$("searchBox").hidden;$("q").focus()};
+$("q").oninput=search;
+$("bell").onclick=()=>{const n=tasksFor(now).filter(t=>!t.done).length;$("status").textContent=ready?n+" left to do today.":"Still loading."};
+$("prev").onclick=()=>{sel=shift(sel,-7);render()};
+$("next").onclick=()=>{sel=shift(sel,7);render()};
+$("sleep").onchange=e=>{day(sel).sleep=e.target.value===""?null:+e.target.value;save("days",sel)};
+$("addTask").onsubmit=e=>{e.preventDefault();const t=$("newTask").value.trim();if(!t||!ready)return;const d=day(sel);(d.extra=d.extra||[]).push({t,d:false,at:$("at").value});e.target.reset();e.target.hidden=true;save("days",sel)};
+const nid=()=>Date.now().toString(36);
+$("addSub").onsubmit=e=>{e.preventDefault();if(!ready)return;const id=nid();data.subs[id]={name:$("subName").value,date:$("subDate").value};e.target.reset();save("subs",id)};
+$("addApp").onsubmit=e=>{e.preventDefault();if(!ready)return;const id=nid();data.apps[id]={co:$("co").value,role:$("role").value,pay:$("pay").value,status:"To apply"};e.target.reset();save("apps",id)};
+function local(){
+  try{Object.assign(data,JSON.parse(localStorage.getItem("planner")||"{}"))}catch(e){}
+  store=async()=>localStorage.setItem("planner",JSON.stringify(data));
+  ready=true;$("status").textContent="Progress is saved in this browser only.";render();
+}
+render();
+(async()=>{
+  try{
+    const db=await window.claude?.use("db"),user=await window.claude?.use("user"),uid=await user?.id();
+    if(!db||!uid)return local();
+    const base="data/users/"+uid+"/lists/",got=new Set();
+    store=(k,id,v)=>v?db.doc(base+k+"/"+id).set(v):db.doc(base+k+"/"+id).delete();
+    for(const k of ["days","subs","apps","cols"])db.collection(base+k).onSnapshot(s=>{
+      const o={};s.docs.forEach(d=>{const v=JSON.parse(JSON.stringify(d.data()));if(k==="days"){v.done=v.done||{};v.extra=v.extra||[]}o[d.id]=v});
+      data[k]=o;got.add(k);if(got.size===4){ready=true;$("status").textContent="Progress saves to your account automatically."}render();
+    },()=>{$("status").textContent="Couldn't load saved progress. Reload to try again."});
+  }catch(e){local()}
+})();
+</script>
+</body>
+</html>
