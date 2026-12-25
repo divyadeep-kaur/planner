@@ -82,11 +82,22 @@ th button{padding:0 4px;background:none;color:var(--mute)}
 #cal:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .months{max-height:640px}.wide{grid-column:1/-1}.month button{aspect-ratio:auto;height:44px;border-radius:14px}
 }
+#login{margin:40px auto;max-width:360px}#login input{flex:1 1 100%;background:#fff}
+#out{font-size:12px;font-weight:700}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#d5a2d8">
 </head>
 <body>
+<form class="box" id="login" hidden>
+  <h2>Sign in to your planner</h2>
+  <div class="row"><input id="email" type="email" placeholder="Email" aria-label="Email" autocomplete="username" required>
+  <input id="pass" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required><button>Sign in</button></div>
+  <p class="mute" id="loginMsg" role="status"></p>
+</form>
 <div class="app">
-<header><button id="menu" aria-label="Roadmap">☰</button><h1>My planner</h1><button id="find" aria-label="Search">🔍</button><button id="bell" aria-label="Tasks left">🔔</button></header>
+<header><button id="menu" aria-label="Roadmap">☰</button><h1>My planner</h1><button id="find" aria-label="Search">🔍</button><button id="bell" aria-label="Tasks left">🔔</button><button type="button" id="out" hidden>Sign out</button></header>
 <div class="pad">
 <p class="mute" id="status" role="status">Loading your saved progress…</p>
 <div class="box" id="searchBox" hidden><input id="q" placeholder="Search tasks, e.g. binary search" aria-label="Search tasks" style="width:100%;background:#fff"><div id="hits"></div></div>
@@ -122,6 +133,8 @@ th button{padding:0 4px;background:none;color:var(--mute)}
 </div>
 <nav id="nav"></nav>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
@@ -250,7 +263,7 @@ function render(){
   $("sleepFor").textContent="For "+nice(sel);
   if(document.activeElement!==$("sleep"))$("sleep").value=data.days[sel]?.sleep??"";
   $("sleep").disabled=!ready;
-  document.querySelectorAll("form button").forEach(b=>b.disabled=!ready);
+  document.querySelectorAll(".app form button").forEach(b=>b.disabled=!ready);
   $("sP").textContent=DAYS.reduce((n,d)=>n+(data.days[d.id]?.done.dsa?d.n:0),0);
   let st=0,c=now;const ok=()=>data.days[c]?.done.dsa;
   if(!ok())c=shift(c,-1);while(ok()){st++;c=shift(c,-1)}
@@ -286,24 +299,90 @@ $("addTask").onsubmit=e=>{e.preventDefault();const t=$("newTask").value.trim();i
 const nid=()=>Date.now().toString(36);
 $("addSub").onsubmit=e=>{e.preventDefault();if(!ready)return;const id=nid();data.subs[id]={name:$("subName").value,date:$("subDate").value};e.target.reset();save("subs",id)};
 $("addApp").onsubmit=e=>{e.preventDefault();if(!ready)return;const id=nid();data.apps[id]={co:$("co").value,role:$("role").value,pay:$("pay").value,status:"To apply"};e.target.reset();save("apps",id)};
+// ---- saving and sync ----
+const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const KINDS=["days","subs","apps","cols"];
+const say=t=>{$("status").textContent=t};
+function fill(src){
+  for(const k of KINDS)data[k]=src[k]||{};
+  for(const d of Object.values(data.days)){d.done=d.done||{};d.extra=d.extra||[]}
+}
 function local(){
-  try{Object.assign(data,JSON.parse(localStorage.getItem("planner")||"{}"))}catch(e){}
-  store=async()=>localStorage.setItem("planner",JSON.stringify(data));
-  ready=true;$("status").textContent="Progress is saved in this browser only.";render();
+  fill(read("planner",{}));
+  store=async()=>write("planner",data);
+  ready=true;say("Sync is not set up yet. Saving on this device only.");render();
+}
+function cloud(){
+  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  let uid=null,queue=read("planner-queue",{}),busy=false,again=false,last="";
+  const cache=()=>write("planner-cache",data);
+  store=async(kind,id,value)=>{queue[kind+"/"+id]={value,n:Date.now()+Math.random()};write("planner-queue",queue);cache();sync()};
+  async function push(){
+    for(const[key,item]of Object.entries(queue)){
+      const[kind,id]=key.split("/");
+      const{error}=item.value
+        ?await sb.from("items").upsert({user_id:uid,kind,id,value:item.value,updated_at:new Date().toISOString()})
+        :await sb.from("items").delete().match({user_id:uid,kind,id});
+      if(error)throw error;
+      if(queue[key]&&queue[key].n===item.n){delete queue[key];write("planner-queue",queue)}
+    }
+  }
+  async function pull(){
+    const next={days:{},subs:{},apps:{},cols:{}};
+    for(let from=0;;from+=1000){
+      const{data:rows,error}=await sb.from("items").select("kind,id,value").order("kind").order("id").range(from,from+999);
+      if(error)throw error;
+      rows.forEach(r=>{if(next[r.kind])next[r.kind][r.id]=r.value});
+      if(rows.length<1000)break;
+    }
+    for(const[key,item]of Object.entries(queue)){const[k,id]=key.split("/");if(item.value)next[k][id]=item.value;else delete next[k][id]}
+    const text=JSON.stringify(next);
+    if(text!==last){last=text;fill(next);cache();render()}
+  }
+  async function sync(){
+    if(!uid)return;
+    if(busy){again=true;return}
+    busy=true;
+    try{
+      do{again=false;await push();await pull()}while(again);
+      say("Synced at "+new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})+".");
+    }catch(e){say("Not synced yet. Changes are kept on this device and will retry.")}
+    busy=false;
+  }
+  function signedIn(user){
+    uid=user.id;$("login").hidden=true;document.querySelector(".app").hidden=false;$("out").hidden=false;
+    fill(read("planner-cache",{}));ready=true;render();
+    const old=read("planner",null);
+    if(old){for(const k of KINDS)for(const[id,v]of Object.entries(old[k]||{})){data[k][id]=v;queue[k+"/"+id]={value:v,n:Math.random()}}
+      write("planner-queue",queue);cache();try{localStorage.removeItem("planner")}catch(e){}}
+    sync();
+  }
+  function signedOut(){uid=null;document.querySelector(".app").hidden=true;$("login").hidden=false}
+  $("login").onsubmit=async e=>{
+    e.preventDefault();$("loginMsg").textContent="Signing in…";
+    const{data:res,error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("pass").value});
+    if(error){$("loginMsg").textContent=error.message;return}
+    $("loginMsg").textContent="";$("pass").value="";signedIn(res.user);
+  };
+  $("out").onclick=async()=>{
+    await sync();
+    if(Object.keys(queue).length){say("Some changes haven't synced yet. Connect to the internet before signing out.");return}
+    await sb.auth.signOut();
+    try{localStorage.removeItem("planner-cache")}catch(e){}
+    location.reload();
+  };
+  addEventListener("online",sync);
+  addEventListener("focus",sync);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
+  setInterval(()=>{if(!document.hidden)sync()},20000);
+  sb.auth.getSession().then(({data:{session}})=>session?signedIn(session.user):signedOut());
 }
 render();
-(async()=>{
-  try{
-    const db=await window.claude?.use("db"),user=await window.claude?.use("user"),uid=await user?.id();
-    if(!db||!uid)return local();
-    const base="data/users/"+uid+"/lists/",got=new Set();
-    store=(k,id,v)=>v?db.doc(base+k+"/"+id).set(v):db.doc(base+k+"/"+id).delete();
-    for(const k of ["days","subs","apps","cols"])db.collection(base+k).onSnapshot(s=>{
-      const o={};s.docs.forEach(d=>{const v=JSON.parse(JSON.stringify(d.data()));if(k==="days"){v.done=v.done||{};v.extra=v.extra||[]}o[d.id]=v});
-      data[k]=o;got.add(k);if(got.size===4){ready=true;$("status").textContent="Progress saves to your account automatically."}render();
-    },()=>{$("status").textContent="Couldn't load saved progress. Reload to try again."});
-  }catch(e){local()}
-})();
+if(typeof SUPABASE_URL!=="undefined"&&SUPABASE_URL&&SUPABASE_KEY){
+  if(window.supabase)cloud();else say("Couldn't load sync. Check your internet and reload.");
+}else local();
+if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");
 </script>
 </body>
 </html>
