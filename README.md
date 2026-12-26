@@ -18,6 +18,14 @@ Import this repository at [vercel.com/new](https://vercel.com/new). Choose the *
 
 Open the Vercel link. On iPhone use Safari > Share > Add to Home Screen. On Android use Chrome > menu > Add to Home screen.
 
+## Phone notifications
+
+1. In Vercel, add the environment variables `VAPID_PUBLIC`, `VAPID_PRIVATE` and `CRON_SECRET`, then redeploy. The public key must match the one in `config.js`.
+2. In Supabase SQL Editor, run `notifications.sql` with your cron secret filled in.
+3. On the phone, open the installed app, go to **Me** and choose **Turn on**. iPhone needs iOS 16.4 or later and the app added to the Home Screen.
+
+Reminders are planned 14 days ahead each time the app is opened.
+
 ## Notes
 
 - Changes sync when you save, when you return to the app, and every 20 seconds while it is open.

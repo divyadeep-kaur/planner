@@ -84,6 +84,33 @@ th button{padding:0 4px;background:none;color:var(--mute)}
 }
 #login{margin:40px auto;max-width:360px}#login input{flex:1 1 100%;background:#fff}
 #out{font-size:12px;font-weight:700}
+.full{flex:1 1 100%}a{color:var(--deep);font-weight:700}
+#clock{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+#rDays{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#rDays label{display:flex;gap:3px;font-size:12px}
+.badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;margin-top:8px}
+.badge b{display:block;font-size:26px}.badge span,.badge small{display:block;font-size:11px}.badge small{color:var(--mute)}.locked b{filter:grayscale(1);opacity:.4}
+.chart .bars{display:flex;gap:6px;align-items:flex-end}.chart .bars div{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mute)}.chart .bars i{width:100%;background:var(--deep);border-radius:5px;min-height:2px}
+:root[data-look=lavender]{--bg:#14112b;--screen:#1d1940;--card:#28235a;--bar:#4b3f8f;--ink:#f1efff;--mute:#b7b0e0;--deep:#b9a2ff;color-scheme:dark}
+:root[data-look=lavender] .item:nth-child(3n+1){--c:#ff9fd0!important;--t:#3a2f66!important}:root[data-look=lavender] .item:nth-child(3n+2){--c:#7ff0e0!important;--t:#2f3b6b!important}:root[data-look=lavender] .item:nth-child(3n+3){--c:#b9a2ff!important;--t:#4a2f62!important}
+:root[data-look=lavender] .week button[aria-pressed=true],:root[data-look=lavender] .chips button,:root[data-look=lavender] .chips select,:root[data-look=lavender] .line button,:root[data-look=lavender] .line select,:root[data-look=lavender] nav button[aria-pressed=true],:root[data-look=lavender] td button{background:#3a2f66}
+:root[data-look=lavender] input,:root[data-look=lavender] .row input,:root[data-look=lavender] .month button{background:#28235a;border:1px solid #4b3f8f}:root[data-look=lavender] th,:root[data-look=lavender] td{border-color:#4b3f8f}
+:root[data-look=lavender] .chips button[aria-pressed=true]{background:#b9a2ff;color:#14112b}
+:root[data-look=matcha]{--bg:#dfe8d5;--screen:#edf2e4;--card:#f9faf3;--bar:#a9c08f;--ink:#26351f;--mute:#56664c;--deep:#4f6e39;color-scheme:light}
+:root[data-look=matcha] .item:nth-child(3n+1){--c:#7f9f62!important;--t:#e2ecd2!important}:root[data-look=matcha] .item:nth-child(3n+2){--c:#c2a94f!important;--t:#f1ead0!important}:root[data-look=matcha] .item:nth-child(3n+3){--c:#5f9b7d!important;--t:#d8e8dc!important}
+:root[data-look=matcha] .week button[aria-pressed=true],:root[data-look=matcha] .chips button,:root[data-look=matcha] .chips select,:root[data-look=matcha] .line button,:root[data-look=matcha] .line select,:root[data-look=matcha] nav button[aria-pressed=true],:root[data-look=matcha] td button{background:#e2ecd2}
+:root[data-look=matcha] input,:root[data-look=matcha] .row input,:root[data-look=matcha] .month button{background:#f9faf3;border:1px solid #a9c08f}:root[data-look=matcha] th,:root[data-look=matcha] td{border-color:#a9c08f}
+:root[data-look=matcha] .chips button[aria-pressed=true]{background:#4f6e39;color:#dfe8d5}
+:root[data-look=ocean]{--bg:#d5e7f2;--screen:#e6f1f8;--card:#f7fbfe;--bar:#96c2de;--ink:#14303f;--mute:#486170;--deep:#1f627c;color-scheme:light}
+:root[data-look=ocean] .item:nth-child(3n+1){--c:#3b8fc2!important;--t:#d8ecf7!important}:root[data-look=ocean] .item:nth-child(3n+2){--c:#35a89a!important;--t:#daf1ee!important}:root[data-look=ocean] .item:nth-child(3n+3){--c:#7b83c9!important;--t:#e3e6f8!important}
+:root[data-look=ocean] .week button[aria-pressed=true],:root[data-look=ocean] .chips button,:root[data-look=ocean] .chips select,:root[data-look=ocean] .line button,:root[data-look=ocean] .line select,:root[data-look=ocean] nav button[aria-pressed=true],:root[data-look=ocean] td button{background:#d8ecf7}
+:root[data-look=ocean] input,:root[data-look=ocean] .row input,:root[data-look=ocean] .month button{background:#f7fbfe;border:1px solid #96c2de}:root[data-look=ocean] th,:root[data-look=ocean] td{border-color:#96c2de}
+:root[data-look=ocean] .chips button[aria-pressed=true]{background:#1f627c;color:#d5e7f2}
+:root[data-look=peach]{--bg:#fbded0;--screen:#fdebe2;--card:#fff8f4;--bar:#f3ab91;--ink:#44241c;--mute:#7a574e;--deep:#a8462b;color-scheme:light}
+:root[data-look=peach] .item:nth-child(3n+1){--c:#e8745a!important;--t:#fde0d3!important}:root[data-look=peach] .item:nth-child(3n+2){--c:#e0a12f!important;--t:#fdebc8!important}:root[data-look=peach] .item:nth-child(3n+3){--c:#d8688a!important;--t:#f9dbe2!important}
+:root[data-look=peach] .week button[aria-pressed=true],:root[data-look=peach] .chips button,:root[data-look=peach] .chips select,:root[data-look=peach] .line button,:root[data-look=peach] .line select,:root[data-look=peach] nav button[aria-pressed=true],:root[data-look=peach] td button{background:#fde0d3}
+:root[data-look=peach] input,:root[data-look=peach] .row input,:root[data-look=peach] .month button{background:#fff8f4;border:1px solid #f3ab91}:root[data-look=peach] th,:root[data-look=peach] td{border-color:#f3ab91}
+:root[data-look=peach] .chips button[aria-pressed=true]{background:#a8462b;color:#fbded0}
+:root[data-look=lavender] .round,:root[data-look=lavender] nav .round{color:#14112b}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -105,8 +132,15 @@ th button{padding:0 4px;background:none;color:var(--mute)}
   <div class="box"><div class="between"><button id="prev" aria-label="Previous week">‹</button><h2 id="month"></h2><button id="next" aria-label="Next week">›</button></div><div class="week" id="week"></div></div>
   <div class="between"><h2 id="dTitle"></h2><span><button class="round" id="heart" aria-label="Habits and progress">♥</button> <button class="round" id="plus" aria-label="Add task">+</button></span></div>
   <form class="box" id="addTask" hidden><div class="row"><input id="newTask" placeholder="New task" aria-label="New task" required><input id="at" type="time" aria-label="Time" style="flex:0 1 120px"><button>Add</button></div></form>
+  <div class="box" id="carry" hidden><h2>Carried over</h2><div id="carryList"></div></div>
   <div class="box" id="tasks"></div>
-  <p class="mute">Tap a card to mark it done. Times are suggestions.</p>
+  <div class="chips" id="habits"></div>
+  <button type="button" id="dueHint" hidden></button>
+  <button type="button" id="editRoutine">✏️ Edit my routine</button>
+  <div class="box"><div class="between"><h2>Focus timer</h2><span id="clock">00:00</span></div>
+    <div class="chips" id="starts"><button type="button" data-m="25">Start 25 min</button><button type="button" data-m="50">Start 50 min</button></div>
+    <div class="chips"><button type="button" id="stop" hidden>Stop without saving</button></div><p class="mute" id="focused"></p></div>
+  <p class="mute">Tap a card to mark it done.</p>
 </section>
 <section id="cal" hidden>
   <div class="box months" id="months" tabindex="0" aria-label="Monthly calendar, scroll for other months"></div>
@@ -120,7 +154,25 @@ th button{padding:0 4px;background:none;color:var(--mute)}
   </div>
   <div class="box wide"><h2 id="logTitle"></h2><div class="scroll"><table id="log"></table></div></div>
 </section>
+<section id="dsa" hidden>
+  <div class="box" id="dueCard" hidden><h2>Revise today</h2><div id="dueList"></div></div>
+  <div class="box"><div class="between"><h2>DSA tracker</h2><select id="pFilter" aria-label="Filter"><option value="all">All</option><option value="todo">To do</option><option value="solved">Solved</option><option value="stuck">Stuck</option><option value="revise">Revise</option></select></div>
+    <form id="addProb" class="row"><input id="pName" placeholder="Add a problem" aria-label="Problem name" required><button>Add</button></form><div id="probs"></div></div>
+</section>
+<section id="routine" hidden>
+  <div class="box"><h2>My routine</h2><div id="routineList"></div><button type="button" id="restore" hidden>Restore removed defaults</button></div>
+  <form class="box" id="rForm"><h2>Add or edit</h2>
+    <div class="row"><input id="rName" placeholder="Name, e.g. DBMS class" aria-label="Name" required><select id="rType" aria-label="Type"><option value="task">Task card</option><option value="habit">Small habit</option></select></div>
+    <div class="row"><input id="rNote" placeholder="Details (optional)" aria-label="Details"></div>
+    <div class="row"><input id="rFrom" type="time" aria-label="Start time"><input id="rTo" type="time" aria-label="End time"></div>
+    <div id="rDays"></div><div class="row"><button id="rSave">Add to routine</button></div></form>
+</section>
 <section id="me" hidden>
+  <div class="box"><h2>Theme</h2><div class="chips" id="themes"><button type="button" data-t="pink">Pink</button><button type="button" data-t="lavender">Lavender night</button><button type="button" data-t="matcha">Matcha</button><button type="button" data-t="ocean">Ocean mist</button><button type="button" data-t="peach">Peach sunset</button></div></div>
+  <div class="box"><h2>Phone notifications</h2><div class="chips"><button type="button" id="pushOn">Turn on</button><button type="button" id="pushTest" hidden>Send a test</button><button type="button" id="pushOff" hidden>Turn off</button></div><p class="mute" id="pushMsg" role="status"></p></div>
+  <div class="box"><h2>This week</h2><div id="report"></div></div>
+  <div class="box"><h2>Badges</h2><div class="badges" id="badges"></div></div>
+  <div class="chips"><button type="button" id="toCollege">📚 College subjects and exams</button></div>
   <div class="box stats"><div><b id="sP">0</b><span class="mute">DSA problems</span></div><div><b id="sS">0</b><span class="mute">day streak</span></div><div><b id="sA">0</b><span class="mute">applied</span></div></div>
   <div class="box"><h2>Sleep</h2><p class="mute" id="sleepFor"></p><div class="row"><input id="sleep" type="number" min="0" max="14" step="0.5" placeholder="Hours slept" aria-label="Hours slept"></div></div>
 </section>
@@ -168,7 +220,7 @@ const nice=id=>at(id).toLocaleDateString("en-IN",{weekday:"short",day:"numeric",
 const shift=(id,n)=>{const d=at(id);d.setDate(d.getDate()+n);return iso(d)};
 const now=iso(new Date());
 let sel=now<DAYS[0].id?DAYS[0].id:now;
-const data={days:{},subs:{},apps:{},cols:{}};
+const data={days:{},subs:{},apps:{},cols:{},routine:{},probs:{},prefs:{}};
 let store=null,ready=false;const chain={};
 function save(kind,id){
   const v=data[kind][id], copy=v?JSON.parse(JSON.stringify(v)):null, key=kind+id;
@@ -189,7 +241,7 @@ function tasksFor(id){
   (s.extra||[]).forEach((t,i)=>list.push({from:t.at||"",name:t.t,note:"Your task",done:!!t.d,flip:()=>{day(id).extra[i].d=!t.d}}));
   return list.sort((a,b)=>(a.from||"99").localeCompare(b.from||"99"));
 }
-function show(id){["today","cal","me","roadmap","college","intern"].forEach(s=>$(s).hidden=s!==id);[...$("nav").children].forEach(b=>b.dataset.v&&b.setAttribute("aria-pressed",b.dataset.v===id));if(id==="cal")jump()}
+function show(id){["today","cal","dsa","routine","me","roadmap","college","intern"].forEach(s=>$(s).hidden=s!==id);[...$("nav").children].forEach(b=>b.dataset.v&&b.setAttribute("aria-pressed",b.dataset.v===id));if(id==="cal")jump()}
 function search(){
   const q=$("q").value.trim().toLowerCase();
   const found=q?DAYS.filter(d=>(d.dsa+d.py+d.car).toLowerCase().includes(q)):[];
@@ -282,8 +334,7 @@ function render(){
 ["Aug 2028 onwards, placements","Aim for 300+ problems, two deployed projects and ideally one internship."]]
 .forEach(([h,t])=>{const c=el("div",null,"box");c.append(el("h2",h),el("p",t));$("roadmap").append(c)});
 const openAdd=()=>{show("today");$("addTask").hidden=false;$("newTask").focus()};
-[["today","🏠","Home"],["cal","📅","Calendar"],["college","📚","College"],null,["intern","💼","Intern"],["me","💗","Me"]].forEach(n=>{
-  if(!n){const p=el("button","+","round");p.setAttribute("aria-label","Add task");p.onclick=openAdd;return $("nav").append(p)}
+[["today","🏠","Home"],["cal","📅","Calendar"],["dsa","🧠","DSA"],["college","📚","College"],["intern","💼","Intern"],["me","💗","Me"]].forEach(n=>{
   const b=el("button",n[2]);b.prepend(el("span",n[1]));b.dataset.v=n[0];b.onclick=()=>show(n[0]);$("nav").append(b)});
 show("today");
 $("plus").onclick=()=>{$("addTask").hidden=!$("addTask").hidden};
@@ -302,7 +353,7 @@ $("addApp").onsubmit=e=>{e.preventDefault();if(!ready)return;const id=nid();data
 // ---- saving and sync ----
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const KINDS=["days","subs","apps","cols"];
+const KINDS=["days","subs","apps","cols","routine","probs","prefs"];
 const say=t=>{$("status").textContent=t};
 function fill(src){
   for(const k of KINDS)data[k]=src[k]||{};
@@ -314,7 +365,7 @@ function local(){
   ready=true;say("Sync is not set up yet. Saving on this device only.");render();
 }
 function cloud(){
-  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const sb=window.sbc=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
   let uid=null,queue=read("planner-queue",{}),busy=false,again=false,last="";
   const cache=()=>write("planner-cache",data);
   store=async(kind,id,value)=>{queue[kind+"/"+id]={value,n:Date.now()+Math.random()};write("planner-queue",queue);cache();sync()};
@@ -329,9 +380,9 @@ function cloud(){
     }
   }
   async function pull(){
-    const next={days:{},subs:{},apps:{},cols:{}};
+    const next=Object.fromEntries(KINDS.map(k=>[k,{}]));
     for(let from=0;;from+=1000){
-      const{data:rows,error}=await sb.from("items").select("kind,id,value").order("kind").order("id").range(from,from+999);
+      const{data:rows,error}=await sb.from("items").select("kind,id,value").in("kind",KINDS).order("kind").order("id").range(from,from+999);
       if(error)throw error;
       rows.forEach(r=>{if(next[r.kind])next[r.kind][r.id]=r.value});
       if(rows.length<1000)break;
@@ -351,7 +402,7 @@ function cloud(){
     busy=false;
   }
   function signedIn(user){
-    uid=user.id;$("login").hidden=true;document.querySelector(".app").hidden=false;$("out").hidden=false;
+    uid=window.me=user.id;$("login").hidden=true;document.querySelector(".app").hidden=false;$("out").hidden=false;
     fill(read("planner-cache",{}));ready=true;render();
     const old=read("planner",null);
     if(old){for(const k of KINDS)for(const[id,v]of Object.entries(old[k]||{})){data[k][id]=v;queue[k+"/"+id]={value:v,n:Math.random()}}
@@ -384,5 +435,6 @@ if(typeof SUPABASE_URL!=="undefined"&&SUPABASE_URL&&SUPABASE_KEY){
 }else local();
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");
 </script>
+<script src="features.js"></script>
 </body>
 </html>
