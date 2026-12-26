@@ -133,6 +133,17 @@ button.swatch[aria-pressed=true]{border-color:var(--ink)}
 #today #colL{grid-column:1;grid-row:1;position:static}#today #colR{grid-column:2;grid-row:1}
 #focusBox,#colR>p:last-child{order:0}
 }
+/* goals and vision board */
+.goal{padding:8px 0}.goal b{font-size:13px}.goal button.x{background:none;color:var(--mute);padding:0 6px}
+.goal button.tick{background:none;text-align:left;padding:4px 0;flex:1}.goal button.tick.done{text-decoration:line-through;color:var(--mute)}
+.track{height:9px;border-radius:6px;background:color-mix(in srgb,var(--ink) 10%,var(--card));overflow:hidden;margin-top:5px}.track i{display:block;height:100%;background:var(--deep);border-radius:6px}
+#vision{display:flex;flex-direction:column;gap:6px;align-items:flex-end;min-width:0}
+#slides{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;width:100%}
+#vision.empty #slides{display:none}#vision.empty{align-items:stretch}#vision.empty #addVision{padding:28px;border:2px dashed var(--bar)}
+#slides figure{margin:0;flex:0 0 100%;scroll-snap-align:start;position:relative}
+#slides img{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;background:var(--card);border-radius:20px}
+#slides figure button{position:absolute;right:10px;bottom:10px;font-size:12px;opacity:.85}
+@media (min-width:900px){#today>#vision{grid-column:1/-1;grid-row:1;position:static}#today #colL,#today #colR{grid-row:2}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -151,6 +162,7 @@ button.swatch[aria-pressed=true]{border-color:var(--ink)}
 <p class="mute" id="status" role="status">Loading your saved progress…</p>
 <div class="box" id="searchBox" hidden><input id="q" placeholder="Search tasks, e.g. binary search" aria-label="Search tasks" style="width:100%;background:#fff"><div id="hits"></div></div>
 <section id="today">
+  <div id="vision"><div id="slides"></div><button type="button" id="addVision">✨ Add your vision board image</button><input type="file" id="visionFile" accept="image/*" hidden></div>
   <div id="colL"><div class="box"><div class="between"><button id="prev" aria-label="Previous week">‹</button><h2 id="month"></h2><button id="next" aria-label="Next week">›</button></div><div class="week" id="week"></div></div>
   <div class="box" id="focusBox"><div class="between"><h2>Focus timer</h2><span id="clock">00:00</span></div>
     <div class="chips" id="starts"><button type="button" data-m="25">Start 25 min</button><button type="button" data-m="50">Start 50 min</button></div>
@@ -194,6 +206,16 @@ button.swatch[aria-pressed=true]{border-color:var(--ink)}
     <div class="row"><input id="rNote" placeholder="Details (optional)" aria-label="Details"></div>
     <div class="row"><input id="rFrom" type="time" aria-label="Start time"><input id="rTo" type="time" aria-label="End time"></div>
     <div id="rDays"></div><div class="row"><button id="rSave">Add to routine</button></div></form>
+</section>
+<section id="goalsTab" hidden>
+  <div class="box"><h2>Today's top 3</h2><div id="top3"></div>
+    <form id="topForm" class="row"><input id="topName" placeholder="What matters today?" aria-label="Top goal for today" maxlength="80" required><button>Add</button></form></div>
+  <div class="box"><div class="between"><div class="chips" id="periods"><button type="button" data-p="week">Week</button><button type="button" data-p="month">Month</button></div><span class="mute" id="periodLabel"></span></div>
+    <div id="goalList"></div>
+    <form id="goalForm" class="row"><select id="goalType" aria-label="Kind of goal"><option value="tick">Tick off</option><option value="problems">DSA problems</option><option value="hours">Study hours</option><option value="workouts">Workouts</option><option value="apps">Applications</option></select>
+      <input id="goalName" placeholder="e.g. Finish resume" aria-label="Goal name" maxlength="80"><input id="goalTarget" type="number" min="1" placeholder="Target" aria-label="Target" hidden><button>Add goal</button></form></div>
+  <div class="box"><h2>Weekly review</h2><div class="row"><input id="review" placeholder="What went well, and what will you change?" aria-label="Weekly review"></div><div id="pastReviews"></div></div>
+  <div class="chips"><button type="button" id="toApps">💼 Internship applications</button></div>
 </section>
 <section id="me" hidden>
   <div class="box"><h2>Theme</h2><div class="chips" id="themes"><button type="button" data-t="pink">Pink</button><button type="button" data-t="lavender">Lavender night</button><button type="button" data-t="matcha">Matcha</button><button type="button" data-t="ocean">Ocean mist</button><button type="button" data-t="peach">Peach sunset</button></div></div>
@@ -248,7 +270,7 @@ const nice=id=>at(id).toLocaleDateString("en-IN",{weekday:"short",day:"numeric",
 const shift=(id,n)=>{const d=at(id);d.setDate(d.getDate()+n);return iso(d)};
 const now=iso(new Date());
 let sel=now<DAYS[0].id?DAYS[0].id:now;
-const data={days:{},subs:{},apps:{},cols:{},routine:{},probs:{},prefs:{}};
+const data={days:{},subs:{},apps:{},cols:{},routine:{},probs:{},prefs:{},goals:{}};
 let store=null,ready=false;const chain={};
 function save(kind,id){
   const v=data[kind][id], copy=v?JSON.parse(JSON.stringify(v)):null, key=kind+id;
@@ -269,7 +291,7 @@ function tasksFor(id){
   (s.extra||[]).forEach((t,i)=>list.push({from:t.at||"",name:t.t,note:"Your task",done:!!t.d,flip:()=>{day(id).extra[i].d=!t.d}}));
   return list.sort((a,b)=>(a.from||"99").localeCompare(b.from||"99"));
 }
-function show(id){["today","cal","dsa","routine","me","roadmap","college","intern"].forEach(s=>$(s).hidden=s!==id);[...$("nav").children].forEach(b=>b.dataset.v&&b.setAttribute("aria-pressed",b.dataset.v===id));if(id==="cal")jump()}
+function show(id){["today","cal","dsa","routine","goalsTab","me","roadmap","college","intern"].forEach(s=>$(s).hidden=s!==id);[...$("nav").children].forEach(b=>b.dataset.v&&b.setAttribute("aria-pressed",b.dataset.v===id));if(id==="cal")jump()}
 function search(){
   const q=$("q").value.trim().toLowerCase();
   const found=q?DAYS.filter(d=>(d.dsa+d.py+d.car).toLowerCase().includes(q)):[];
@@ -353,7 +375,7 @@ function render(){
   const item=(kind,id,title,sub,extra)=>{const r=el("div",null,"line"),s=el("span",title);s.append(el("p",sub,"mute"));const x=el("button","Remove");x.onclick=()=>{delete data[kind][id];save(kind,id)};r.append(s,...extra,x);return r};
   const subs=Object.entries(data.subs).sort((a,b)=>(a[1].date||"9").localeCompare(b[1].date||"9"));
   $("subs").replaceChildren(...(subs.length?subs.map(([id,v])=>item("subs",id,v.name,v.date?"Exam "+nice(v.date):"No exam date yet",[])):[el("p","No subjects added yet.","mute")]));
-  $("apps").replaceChildren(...(apps.length?apps.map(([id,a])=>{const q=el("select");q.setAttribute("aria-label","Status");["To apply","Applied","Test","Interview","Offer","Rejected"].forEach(o=>q.add(new Option(o,o)));q.value=a.status;q.onchange=()=>{a.status=q.value;save("apps",id)};return item("apps",id,a.co,[a.role,a.pay].filter(Boolean).join(", "),[q])}):[el("p","No applications yet.","mute")]));
+  $("apps").replaceChildren(...(apps.length?apps.map(([id,a])=>{const q=el("select");q.setAttribute("aria-label","Status");["To apply","Applied","Test","Interview","Offer","Rejected"].forEach(o=>q.add(new Option(o,o)));q.value=a.status;q.onchange=()=>{a.status=q.value;if(q.value!=="To apply")a.on=a.on||now;save("apps",id)};return item("apps",id,a.co,[a.role,a.pay].filter(Boolean).join(", "),[q])}):[el("p","No applications yet.","mute")]));
 }
 [["Jan to May 2027, 4th sem","2 hours a day. Linked lists, recursion, trees, heaps. FastAPI, PostgreSQL, login. Deploy the expense tracker. Study DBMS and OOP well. Apply for summer internships from March."],
 ["May to July 2027, summer","Graphs and dynamic programming. Build a notes question-answering app that cites the source page. Docker and cloud basics. Machine learning basics."],
@@ -362,7 +384,7 @@ function render(){
 ["Aug 2028 onwards, placements","Aim for 300+ problems, two deployed projects and ideally one internship."]]
 .forEach(([h,t])=>{const c=el("div",null,"box");c.append(el("h2",h),el("p",t));$("roadmap").append(c)});
 const openAdd=()=>{show("today");$("addTask").hidden=false;$("newTask").focus()};
-[["today","🏠","Home"],["cal","📅","Calendar"],["dsa","🧠","DSA"],["college","📚","College"],["intern","💼","Intern"],["me","💗","Me"]].forEach(n=>{
+[["today","🏠","Home"],["cal","📅","Calendar"],["dsa","🧠","DSA"],["college","📚","College"],["goalsTab","🎯","Goals"],["me","💗","Me"]].forEach(n=>{
   const b=el("button",n[2]);b.prepend(el("span",n[1]));b.dataset.v=n[0];b.onclick=()=>show(n[0]);$("nav").append(b)});
 show("today");
 $("plus").onclick=()=>{$("addTask").hidden=!$("addTask").hidden};
@@ -381,7 +403,7 @@ $("addApp").onsubmit=e=>{e.preventDefault();if(!ready)return;const id=nid();data
 // ---- saving and sync ----
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const KINDS=["days","subs","apps","cols","routine","probs","prefs"];
+const KINDS=["days","subs","apps","cols","routine","probs","prefs","goals"];
 const say=t=>{$("status").textContent=t};
 function fill(src){
   for(const k of KINDS)data[k]=src[k]||{};
@@ -464,5 +486,6 @@ if(typeof SUPABASE_URL!=="undefined"&&SUPABASE_URL&&SUPABASE_KEY){
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");
 </script>
 <script src="features.js"></script>
+<script src="goals.js"></script>
 </body>
 </html>
