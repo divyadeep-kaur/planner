@@ -22,7 +22,7 @@ const DEFAULTS = {
   bed:   { name: "In bed by midnight 🌙", from: "23:30", to: "", type: "habit" }
 };
 const PLAN_FIELD = { dsa: "dsa", py: "py", car: "car" };
-const routine = () => Object.entries({ ...DEFAULTS, ...data.routine })
+const routine = () => Object.entries(data.routine)
   .map(([key, v]) => ({ key, ...DEFAULTS[key], ...v })).filter(r => !r.off);
 const onDay = (r, id) => !r.days || r.days.includes(at(id).getDay());
 const noteFor = (r, id) => {
@@ -88,8 +88,8 @@ function renderRoutine() {
         [r.type === "habit" ? "Habit" : "Task", r.from ? clock(r.from) : "", r.days ? r.days.map(d => WEEK[d]).join(" ") : "Every day"].filter(Boolean).join(" · ") })),
       btn("Edit", () => fillForm(r)),
       btn("Remove", () => { data.routine[r.key] = { off: true }; save("routine", r.key); }))));
-  const removed = Object.keys(DEFAULTS).filter(k => data.routine[k]?.off);
-  $("restore").hidden = !removed.length;
+  $("restore").hidden = Object.keys(DEFAULTS).every(k => data.routine[k] && !data.routine[k].off);
+  if (!routine().length) $("routineList").replaceChildren(html("p", { className: "mute", textContent: "Nothing here yet. Add your first item below." }));
 }
 function fillForm(r) {
   editing = r ? r.key : null;
@@ -109,7 +109,7 @@ $("rForm").onsubmit = e => {
   data.routine[key] = { name: $("rName").value.trim(), note: $("rNote").value.trim(), from: $("rFrom").value, to: $("rTo").value, type: $("rType").value, days: days.length === 7 ? null : days };
   fillForm(null); save("routine", key);
 };
-$("restore").onclick = () => Object.keys(DEFAULTS).filter(k => data.routine[k]?.off).forEach(k => { delete data.routine[k]; save("routine", k); });
+$("restore").onclick = () => Object.keys(DEFAULTS).filter(k => !data.routine[k] || data.routine[k].off).forEach(k => { data.routine[k] = { ...DEFAULTS[k] }; save("routine", k); });
 $("editRoutine").onclick = () => show("routine");
 
 /* ---------- DSA tracker ---------- */
@@ -213,7 +213,7 @@ function renderReport() {
     bars("Workout days", ids.map(i => (data.days[i]?.done.gym ? 1 : 0)), ""),
     html("p", { className: "mute", textContent: sleeps.length ? "Average sleep: " + (sleeps.reduce((a, b) => a + b, 0) / sleeps.length).toFixed(1) + " h" : "Log your sleep to see an average." }));
   let best = 0, run = 0, prev = "";
-  Object.keys(data.days).sort().filter(i => data.days[i].done.dsa || data.days[i].mins).forEach(i => {
+  Object.keys(data.days).sort().filter(active).forEach(i => {
     run = prev && shift(prev, 1) === i ? run + 1 : 1; prev = i; best = Math.max(best, run);
   });
   const hours = Object.keys(data.days).reduce((n, i) => n + hoursOn(i), 0);
@@ -223,6 +223,112 @@ function renderReport() {
     ["🧩", "25 problems", solved.length, 25], ["💎", "100 problems", solved.length, 100], ["⏱️", "25 study hours", hours, 25], ["💪", "10 workouts", gym, 10]
   ].map(([icon, name, have, need]) => html("div", { className: "badge" + (have >= need ? "" : " locked") },
     html("b", { textContent: icon }), html("span", { textContent: name }), html("small", { textContent: have >= need ? "Earned" : Math.floor(have) + " of " + need }))));
+}
+
+/* ---------- colour calendar ---------- */
+const PALETTE = [["Rose", "#e5738f"], ["Peach", "#f29e6d"], ["Honey", "#e3b84e"], ["Sage", "#77ad84"], ["Teal", "#46a9a8"], ["Sky", "#639fd8"], ["Lavender", "#9a82d6"], ["Plum", "#a85d96"]];
+let filter = "all", newColor = null;
+const cats = () => {
+  const own = data.prefs.colors || {};
+  return [
+    { id: "ex", name: "Exercise", color: own.ex || "#77ad84", on: d => !!d.done?.gym },
+    { id: "study", name: "Study", color: own.study || "#9a82d6", on: d => !!(d.studied || d.hours || d.mins || d.done?.dsa || d.done?.py) },
+    ...Object.entries(data.cols).sort((a, b) => a[0].localeCompare(b[0])).map(([id, v], i) =>
+      ({ id, custom: true, name: v.name, color: v.color || PALETTE[i % PALETTE.length][1], on: d => !!d.x?.[id] }))
+  ];
+};
+const hits = (id, list) => { const d = data.days[id]; return d ? list.filter(c => c.on(d)) : []; };
+const swatches = (box, current, pick) => box.replaceChildren(...PALETTE.map(([name, hex]) => {
+  const b = btn("", () => pick(hex), "swatch");
+  b.style.background = hex;
+  b.setAttribute("aria-label", name);
+  b.setAttribute("aria-pressed", hex === current);
+  return b;
+}));
+const dot = color => { const i = html("i", { className: "dot" }); i.style.background = color; return i; };
+const paint = (e, color, strength) => {
+  e.style.setProperty("background", "color-mix(in srgb, " + color + " " + strength + "%, var(--card))", "important");
+};
+
+function renderColors() {
+  const all = cats();
+  if (filter !== "all" && !all.some(c => c.id === filter)) filter = "all";
+  const active = all.find(c => c.id === filter);
+
+  $("legend").replaceChildren(...[{ id: "all", name: "All", color: "var(--deep)" }, ...all].map(c => {
+    const b = btn(c.name, () => { filter = c.id; render(); }, "tag");
+    b.disabled = false;
+    b.prepend(dot(c.color));
+    b.setAttribute("aria-pressed", filter === c.id);
+    return b;
+  }));
+  $("recolor").hidden = !active;
+  if (active) swatches($("recolorSwatches"), active.color, hex => {
+    if (active.custom) { data.cols[active.id] = { ...data.cols[active.id], color: hex }; save("cols", active.id); }
+    else { data.prefs.colors = { ...data.prefs.colors }; data.prefs.colors[active.id] = hex; save("prefs", "colors"); }
+  });
+
+  for (const [id, cell] of Object.entries(cells)) {
+    const found = hits(id, all);
+    cell.style.removeProperty("background");
+    cell.querySelector("i")?.remove();
+    if (active) { if (found.includes(active)) paint(cell, active.color, 80); }
+    else if (found.length) {
+      const marks = html("i", { className: "marks" });
+      found.slice(0, 5).forEach(c => marks.append(dot(c.color)));
+      cell.append(marks);
+    }
+  }
+
+  // GitHub-style year grid, one column per week
+  const first = at("2026-11-30"), start = iso(first);
+  $("heat").replaceChildren(...Array.from({ length: 57 * 7 }, (_, n) => {
+    const id = shift(start, n), found = hits(id, all);
+    const b = html("button", { type: "button", title: nice(id) + (found.length ? ": " + found.map(c => c.name).join(", ") : ""), onclick: () => { sel = id; render(); } });
+    b.setAttribute("aria-label", b.title);
+    if (active) { if (found.includes(active)) paint(b, active.color, 90); }
+    else if (found.length) paint(b, "var(--deep)", Math.min(100, 25 + found.length * 25));
+    if (id === sel) b.className = "picked";
+    return b;
+  }));
+
+  // chips and table headers carry each column's colour
+  const custom = all.filter(c => c.custom);
+  $("mine").querySelectorAll("button").forEach((b, i) => {
+    const c = custom[i];
+    if (!c) return;
+    b.textContent = c.name;
+    b.prepend(dot(c.color));
+    if (b.getAttribute("aria-pressed") === "true") paint(b, c.color, 45);
+  });
+  const ex = $("exY");
+  ex.style.removeProperty("background");
+  if (ex.getAttribute("aria-pressed") === "true") paint(ex, all[0].color, 55);
+  $("log").querySelectorAll("th").forEach(th => {
+    const c = all.find(k => th.textContent.replace(/ (×|Remove\?)$/, "") === k.name);
+    if (c && !th.querySelector(".dot")) th.prepend(dot(c.color));
+  });
+
+  newColor = newColor || PALETTE[custom.length % PALETTE.length][1];
+  swatches($("newSwatches"), newColor, hex => { newColor = hex; renderColors(); });
+}
+$("addCol").onsubmit = e => {
+  e.preventDefault();
+  const name = $("colName").value.trim(), id = newId();
+  if (!name || !ready) return;
+  data.cols[id] = { name, color: newColor };
+  newColor = null; e.target.reset(); save("cols", id);
+};
+
+/* ---------- totals without preset tasks ---------- */
+const active = id => hits(id, cats()).length > 0;
+function renderTotals() {
+  $("sP").textContent = allProblems().filter(p => p.solvedOn).length;
+  let n = 0, c = today();
+  if (!active(c)) c = shift(c, -1);
+  while (active(c)) { n++; c = shift(c, -1); }
+  $("sS").textContent = n;
+  if (!tasksFor(sel).length) $("tasks").replaceChildren(html("p", { className: "mute", textContent: "Nothing planned for this day. Tap + to add a task, or edit your routine." }));
 }
 
 /* ---------- themes ---------- */
@@ -316,7 +422,7 @@ function schedule() { clearTimeout(planTimer); planTimer = setTimeout(sendPlan, 
 const baseRender = render;
 render = function () {
   baseRender();
-  renderTheme(); renderHabits(); renderCarry(); renderRoutine(); renderDsa(); renderReport(); tick(); schedule();
+  renderTheme(); renderColors(); renderTotals(); renderHabits(); renderCarry(); renderRoutine(); renderDsa(); renderReport(); tick(); schedule();
   document.querySelectorAll(".app form button, #starts button").forEach(b => (b.disabled = !ready));
 };
 $("dueHint").onclick = () => show("dsa");
