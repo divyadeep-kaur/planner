@@ -134,6 +134,9 @@ button.swatch[aria-pressed=true]{border-color:var(--ink)}
 #focusBox,#colR>p:last-child{order:0}
 }
 /* goals and vision board */
+#janPlan{display:flex;flex-direction:column;gap:12px}#janPlan[hidden]{display:none}summary{cursor:pointer;font-weight:800}
+.track-goal{padding:10px 0}.track-goal p{margin:2px 0}
+.qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 12px;font-size:13px}.qs .got{text-decoration:line-through;color:var(--mute)}
 .goal{padding:8px 0}.goal b{font-size:13px}.goal button.x{background:none;color:var(--mute);padding:0 6px}
 .goal button.tick{background:none;text-align:left;padding:4px 0;flex:1}.goal button.tick.done{text-decoration:line-through;color:var(--mute)}
 .track{height:9px;border-radius:6px;background:color-mix(in srgb,var(--ink) 10%,var(--card));overflow:hidden;margin-top:5px}.track i{display:block;height:100%;background:var(--deep);border-radius:6px}
@@ -210,6 +213,11 @@ button.swatch[aria-pressed=true]{border-color:var(--ink)}
 <section id="goalsTab" hidden>
   <div class="box"><h2>Today's top 3</h2><div id="top3"></div>
     <form id="topForm" class="row"><input id="topName" placeholder="What matters today?" aria-label="Top goal for today" maxlength="80" required><button>Add</button></form></div>
+  <div id="janPlan" hidden>
+    <div class="box"><h2>January 2027 goals</h2><div id="tracks"></div></div>
+    <details class="box"><summary>40 DSA questions</summary><div id="janQs"></div></details>
+    <details class="box" id="reflect"><summary>End-of-month reflection</summary><p class="mute">What did I build or understand well?</p><div class="row"><input data-r="0" aria-label="What did I build or understand well?"></div><p class="mute">Which DSA patterns still need revision?</p><div class="row"><input data-r="1" aria-label="Which DSA patterns still need revision?"></div><p class="mute">What can I now do with Linux, Git, Docker or CI/CD?</p><div class="row"><input data-r="2" aria-label="What can I now do with Linux, Git, Docker or CI/CD?"></div><p class="mute">What is my next concrete milestone for February?</p><div class="row"><input data-r="3" aria-label="What is my next concrete milestone for February?"></div></details>
+  </div>
   <div class="box"><div class="between"><div class="chips" id="periods"><button type="button" data-p="week">Week</button><button type="button" data-p="month">Month</button></div><span class="mute" id="periodLabel"></span></div>
     <div id="goalList"></div>
     <form id="goalForm" class="row"><select id="goalType" aria-label="Kind of goal"><option value="tick">Tick off</option><option value="problems">DSA problems</option><option value="hours">Study hours</option><option value="workouts">Workouts</option><option value="apps">Applications</option></select>

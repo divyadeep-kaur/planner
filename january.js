@@ -153,6 +153,6 @@ const JANUARY = {
  "2027-01-31": {
   "ai": "Next-month planning: choose February ML milestone and project extension",
   "dsa": "DSA final checkpoint: select 5 patterns to revise in February",
-  "ops": "Open-source roadmap: shortlist 1–2 organisations; note next steps. Then answer your reflection in Goals > Weekly review"
+  "ops": "Open-source roadmap: shortlist 1–2 organisations; note next steps. Then answer your reflection in Goals > Month"
  }
 };

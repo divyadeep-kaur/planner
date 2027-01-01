@@ -5,7 +5,7 @@ const make = (tag, props, ...kids) => { const e = Object.assign(document.createE
 const button = (text, onclick, cls) => make("button", { type: "button", textContent: text, onclick, className: cls || "", disabled: !ready });
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 const today = () => iso(new Date());
-let period = "week";
+let period = "month";
 
 /* ---------- periods and progress ---------- */
 const monday = id => shift(id, -((at(id).getDay() + 6) % 7));
@@ -91,6 +91,39 @@ $("review").onchange = e => {
 };
 $("toApps").onclick = () => show("intern");
 
+/* ---------- January goals, from the monthly plan ---------- */
+const slug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
+const QUESTIONS = Object.values(JANUARY).flatMap(v => v.dsa.split(";").map(q => q.match(/^\s*Q(\d+) (.+)$/)).filter(Boolean).map(m => ({ n: +m[1], name: m[2].trim() })));
+function renderJanuary() {
+  const showIt = period === "month" && keyFor("month") === "2027-01";
+  $("janPlan").hidden = !showIt;
+  if (!showIt) return;
+  const solved = q => !!data.probs[slug(q.name)]?.solvedOn;
+  const ticked = key => Object.keys(JANUARY).filter(id => data.days[id]?.done?.[key]).length;
+  $("tracks").replaceChildren(...[
+    ["🤖 AI / ML", "Build foundations, then complete and document one small end-to-end ML project.", ticked("jan-ai"), 31, "days"],
+    ["💻 DSA", "Complete 40 named problems in C++, then use review days to strengthen patterns.", QUESTIONS.filter(solved).length, 40, "problems"],
+    ["🚀 DevOps", "Explore Linux, Git, Docker, CI/CD, deployment, monitoring and basic security.", ticked("jan-ops"), 31, "days"]
+  ].map(([title, goal, have, need, unit]) => {
+    const bar = make("i", {});
+    bar.style.width = (have / need) * 100 + "%";
+    return make("div", { className: "track-goal" },
+      make("div", { className: "between" }, make("strong", { textContent: title }), make("b", { textContent: have + " / " + need + " " + unit })),
+      make("p", { className: "mute", textContent: goal }), make("div", { className: "track" }, bar));
+  }));
+  $("janQs").replaceChildren(make("div", { className: "qs" }, ...QUESTIONS.slice().sort((a, b) => a.n - b.n).map(q =>
+    make("span", { textContent: (solved(q) ? "✓ " : "○ ") + q.n + ". " + q.name, className: solved(q) ? "got" : "" }))));
+  document.querySelectorAll("#reflect input").forEach(i => {
+    if (document.activeElement !== i) i.value = data.goals["reflect-2027-01-" + i.dataset.r]?.text || "";
+    i.disabled = !ready;
+  });
+}
+document.querySelectorAll("#reflect input").forEach(i => (i.onchange = () => {
+  const id = "reflect-2027-01-" + i.dataset.r;
+  data.goals[id] = { type: "reflect", text: i.value.trim() };
+  save("goals", id);
+}));
+
 /* ---------- vision board ---------- */
 // Images are stored one per row and downloaded once, not on every sync.
 const MAX = 6, loading = new Set();
@@ -155,6 +188,6 @@ $("visionFile").onchange = async e => {
 };
 
 const previous = render;
-render = function () { previous(); renderGoals(); renderVision(); document.querySelectorAll("#goalsTab form button").forEach(b => (b.disabled = !ready)); };
+render = function () { previous(); renderGoals(); renderJanuary(); renderVision(); document.querySelectorAll("#goalsTab form button").forEach(b => (b.disabled = !ready)); };
 render();
 })();
