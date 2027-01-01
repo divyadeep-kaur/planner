@@ -1,5 +1,5 @@
 // Network first, so updates show up; the saved copy is used when offline.
-const CACHE = "planner-v7";
+const CACHE = "planner-v8";
 const LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js";
 self.addEventListener("install", e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(["/", "/config.js", "/january.js", "/features.js", "/goals.js", LIB])).then(() => self.skipWaiting())

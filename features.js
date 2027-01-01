@@ -454,6 +454,9 @@ render = function () {
   renderTheme(); renderColors(); renderTotals(); renderHabits(); renderCarry(); renderRoutine(); renderDsa(); renderReport(); tick(); schedule();
   document.querySelectorAll(".app form button, #starts button").forEach(b => (b.disabled = !ready));
 };
+$("gear").onclick = () => show("settings");
+$("toRoutine").onclick = () => show("routine");
+$("toColours").onclick = () => show("cal");
 $("dueHint").onclick = () => show("dsa");
 $("toCollege").onclick = () => show("college");
 render();

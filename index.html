@@ -160,7 +160,7 @@ button.swatch[aria-pressed=true]{border-color:var(--ink)}
   <p class="mute" id="loginMsg" role="status"></p>
 </form>
 <div class="app">
-<header><button id="menu" aria-label="Roadmap">☰</button><h1>My planner</h1><button id="find" aria-label="Search">🔍</button><button id="bell" aria-label="Tasks left">🔔</button><button type="button" id="out" hidden>Sign out</button></header>
+<header><button id="menu" aria-label="Roadmap">☰</button><h1>My planner</h1><button id="find" aria-label="Search">🔍</button><button id="bell" aria-label="Tasks left">🔔</button><button type="button" id="gear" aria-label="Settings">⚙️</button></header>
 <div class="pad">
 <p class="mute" id="status" role="status">Loading your saved progress…</p>
 <div class="box" id="searchBox" hidden><input id="q" placeholder="Search tasks, e.g. binary search" aria-label="Search tasks" style="width:100%;background:#fff"><div id="hits"></div></div>
@@ -225,9 +225,14 @@ button.swatch[aria-pressed=true]{border-color:var(--ink)}
   <div class="box"><h2>Weekly review</h2><div class="row"><input id="review" placeholder="What went well, and what will you change?" aria-label="Weekly review"></div><div id="pastReviews"></div></div>
   <div class="chips"><button type="button" id="toApps">💼 Internship applications</button></div>
 </section>
-<section id="me" hidden>
+<section id="settings" hidden>
   <div class="box"><h2>Theme</h2><div class="chips" id="themes"><button type="button" data-t="pink">Pink</button><button type="button" data-t="lavender">Lavender night</button><button type="button" data-t="matcha">Matcha</button><button type="button" data-t="ocean">Ocean mist</button><button type="button" data-t="peach">Peach sunset</button></div></div>
-  <div class="box"><h2>Phone notifications</h2><div class="chips"><button type="button" id="pushOn">Turn on</button><button type="button" id="pushTest" hidden>Send a test</button><button type="button" id="pushOff" hidden>Turn off</button></div><p class="mute" id="pushMsg" role="status"></p></div>
+  <div class="box"><h2>Notifications</h2><div class="chips"><button type="button" id="pushOn">Turn on</button><button type="button" id="pushTest" hidden>Send a test</button><button type="button" id="pushOff" hidden>Turn off</button></div><p class="mute" id="pushMsg" role="status"></p></div>
+  <div class="box"><h2>Routine</h2><div class="chips"><button type="button" id="toRoutine">✏️ Edit daily tasks and habits</button></div></div>
+  <div class="box"><h2>Calendar colours</h2><div class="chips"><button type="button" id="toColours">🎨 Change colours and columns</button></div></div>
+  <div class="box"><h2>Account</h2><div class="chips"><button type="button" id="out" hidden>Sign out</button></div></div>
+</section>
+<section id="me" hidden>
   <div class="box"><h2>This week</h2><div id="report"></div></div>
   <div class="box"><h2>Badges</h2><div class="badges" id="badges"></div></div>
   <div class="chips"><button type="button" id="toCollege">📚 College subjects and exams</button></div>
@@ -299,7 +304,7 @@ function tasksFor(id){
   (s.extra||[]).forEach((t,i)=>list.push({from:t.at||"",name:t.t,note:"Your task",done:!!t.d,flip:()=>{day(id).extra[i].d=!t.d}}));
   return list.sort((a,b)=>(a.from||"99").localeCompare(b.from||"99"));
 }
-function show(id){["today","cal","dsa","routine","goalsTab","me","roadmap","college","intern"].forEach(s=>$(s).hidden=s!==id);[...$("nav").children].forEach(b=>b.dataset.v&&b.setAttribute("aria-pressed",b.dataset.v===id));if(id==="cal")jump()}
+function show(id){["today","settings","cal","dsa","routine","goalsTab","me","roadmap","college","intern"].forEach(s=>$(s).hidden=s!==id);[...$("nav").children].forEach(b=>b.dataset.v&&b.setAttribute("aria-pressed",b.dataset.v===id));if(id==="cal")jump()}
 function search(){
   const q=$("q").value.trim().toLowerCase();
   const found=q?DAYS.filter(d=>(d.dsa+d.py+d.car).toLowerCase().includes(q)):[];
