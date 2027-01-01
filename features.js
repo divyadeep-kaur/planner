@@ -12,6 +12,25 @@ const busy = box => box.contains(document.activeElement) && /INPUT|SELECT|TEXTAR
 const newId = () => Date.now().toString(36);
 const today = () => iso(new Date());
 
+/* ---------- January plan ---------- */
+const JAN = [["ai", "AI / ML 🤖"], ["dsa", "DSA 💻"], ["ops", "DevOps / Career 🚀"]];
+const SAMPLE = ["dsa", "py", "car"];
+const questions = text => text.split(";").map(q => q.match(/^\s*Q(\d+) (.+)$/)).filter(Boolean).map(m => ({ n: +m[1], name: m[2].trim() }));
+const janTasks = id => (JANUARY[id] ? JAN.map(([k, name]) => ({ key: "jan-" + k, name, note: JANUARY[id][k] })) : []);
+// Ticking a day's DSA task also marks its numbered questions as solved; unticking undoes only that.
+function finishJan(id, key, value) {
+  day(id).done[key] = value;
+  save("days", id);
+  if (key !== "jan-dsa") return;
+  for (const q of questions(JANUARY[id].dsa)) {
+    const pid = slug(q.name), p = data.probs[pid] || { name: q.name };
+    if (value && !p.solvedOn) data.probs[pid] = { ...p, status: "solved", gap: 7, next: shift(today(), 7), solvedOn: today(), auto: id };
+    else if (!value && p.auto === id) data.probs[pid] = { name: p.name, link: p.link || "", note: p.note || "" };
+    else continue;
+    save("probs", pid);
+  }
+}
+
 /* ---------- routine ---------- */
 const DEFAULTS = {
   dsa:   { name: "DSA in C++ 💻", from: "09:00", to: "11:00", type: "task" },
@@ -33,9 +52,10 @@ const toggle = (id, key) => () => { day(id).done[key] = !day(id).done[key]; save
 
 tasksFor = function (id) {
   const s = data.days[id] || { done: {}, extra: [] };
-  const list = routine().filter(r => r.type !== "habit" && onDay(r, id)).map(r => ({
+  const list = routine().filter(r => r.type !== "habit" && onDay(r, id) && !(JANUARY[id] && SAMPLE.includes(r.key))).map(r => ({
     key: r.key, from: r.from, to: r.to, name: r.name, note: noteFor(r, id), done: !!s.done[r.key], flip: toggle(id, r.key)
   }));
+  for (const t of janTasks(id)) list.push({ ...t, from: "", done: !!s.done[t.key], flip: () => finishJan(id, t.key, !s.done[t.key]) });
   (s.extra || []).forEach((t, i) => list.push({ key: "x" + i, from: t.at || "", name: t.t, note: "Your task", done: !!t.d,
     flip: () => { day(id).extra[i].d = !t.d; } }));
   return list.sort((a, b) => (a.from || "99").localeCompare(b.from || "99"));
@@ -61,8 +81,11 @@ function carried() {
     const skip = s.skip || {};
     const plan = DAYS.find(d => d.id === id);
     if (plan) for (const r of routine()) {
-      if (PLAN_FIELD[r.key] && onDay(r, id) && !s.done[r.key] && !skip[r.key])
+      if (!JANUARY[id] && PLAN_FIELD[r.key] && onDay(r, id) && !s.done[r.key] && !skip[r.key])
         out.push({ id, key: r.key, label: r.name + ": " + noteFor(r, id), done: () => { day(id).done[r.key] = true; } });
+    }
+    for (const t of janTasks(id)) {
+      if (!s.done[t.key] && !skip[t.key]) out.push({ id, key: t.key, label: t.name + ": " + t.note, done: () => finishJan(id, t.key, true) });
     }
     (s.extra || []).forEach((t, i) => {
       if (!t.d && !skip["x" + i]) out.push({ id, key: "x" + i, label: t.t, done: () => { day(id).extra[i].d = true; } });
@@ -114,7 +137,7 @@ $("editRoutine").onclick = () => show("routine");
 
 /* ---------- DSA tracker ---------- */
 const slug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
-const planned = DAYS.filter(d => d.n).flatMap(d => d.dsa.split(" · ").map(name => ({ id: slug(name), name, date: d.id })));
+const planned = Object.entries(JANUARY).flatMap(([date, v]) => questions(v.dsa).map(q => ({ id: slug(q.name), name: q.name, n: q.n, date })));
 const allProblems = () => {
   const m = new Map(planned.map(p => [p.id, { ...p }]));
   for (const [id, v] of Object.entries(data.probs)) m.set(id, { ...(m.get(id) || { id }), ...v });
@@ -132,7 +155,7 @@ function mark(p, status) {
 const revised = p => { const gap = Math.min((p.gap || 3) * 2, 60); setProb(p, { gap, next: shift(today(), gap), status: "solved", solvedOn: p.solvedOn || today() }); };
 const due = () => allProblems().filter(p => p.next && p.next <= today());
 const linkFor = p => /^https:\/\//.test(p.link || "") ? p.link : "https://leetcode.com/problemset/?search=" + encodeURIComponent(p.name);
-const anchor = p => html("a", { href: linkFor(p), target: "_blank", rel: "noopener", textContent: p.name });
+const anchor = p => html("a", { href: linkFor(p), target: "_blank", rel: "noopener", textContent: (p.n ? "Q" + p.n + " " : "") + p.name });
 let openProb = null;
 function renderDsa() {
   const d = due();
@@ -232,7 +255,7 @@ const cats = () => {
   const own = data.prefs.colors || {};
   return [
     { id: "ex", name: "Exercise", color: own.ex || "#77ad84", on: d => !!d.done?.gym },
-    { id: "study", name: "Study", color: own.study || "#9a82d6", on: d => !!(d.studied || d.hours || d.mins || d.done?.dsa || d.done?.py) },
+    { id: "study", name: "Study", color: own.study || "#9a82d6", on: d => !!(d.studied || d.hours || d.mins || d.done?.dsa || d.done?.py || d.done?.["jan-ai"] || d.done?.["jan-dsa"] || d.done?.["jan-ops"]) },
     ...Object.entries(data.cols).sort((a, b) => a[0].localeCompare(b[0])).map(([id, v], i) =>
       ({ id, custom: true, name: v.name, color: v.color || PALETTE[i % PALETTE.length][1], on: d => !!d.x?.[id] }))
   ];
