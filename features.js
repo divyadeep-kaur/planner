@@ -442,6 +442,12 @@ async function sendPlan() {
 function schedule() { clearTimeout(planTimer); planTimer = setTimeout(sendPlan, 2500); }
 
 /* ---------- hook into the planner ---------- */
+// A second tap right after Done/Dismiss must not tick whatever slid into that spot.
+let settled = 0;
+$("colR").addEventListener("click", e => {
+  if (Date.now() < settled) { e.stopPropagation(); e.preventDefault(); return; }
+  if (e.target.closest("#carryList button")) settled = Date.now() + 800;
+}, true);
 const baseRender = render;
 render = function () {
   baseRender();
